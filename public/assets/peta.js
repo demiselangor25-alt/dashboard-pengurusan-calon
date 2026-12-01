@@ -60,6 +60,7 @@ export class PetaZon {
     this.onPilih = onPilih;
     this.peta = null;
     this.lapisan = new Map();
+    this.had = new Map();
     this.pilih = 'semua';
   }
 
@@ -92,6 +93,7 @@ export class PetaZon {
     }
     this.lapisan.forEach((g) => g.remove());
     this.lapisan.clear();
+    this.had.clear();
 
     senaraiZon.filter((z) => z.id !== TANPA_ZON).forEach((z) => {
       const titik = z.lokaliti.filter((t) => Number.isFinite(t.lat) && Number.isFinite(t.lng));
@@ -116,6 +118,7 @@ export class PetaZon {
       g.on('click', () => this.onPilih(z.id));
       g.addTo(this.peta);
       this.lapisan.set(z.id, g);
+      this.had.set(z.id, L.latLngBounds(pts).pad(0.15));
     });
 
     this.fokus(pilih, false);
@@ -125,6 +128,7 @@ export class PetaZon {
   fokus(pilih, animasi = true) {
     this.pilih = pilih;
     if (!this.peta) return;
+    const L = window.L;
     let had = null;
     this.lapisan.forEach((g, id) => {
       const aktif = pilih === 'semua' || pilih === id;
@@ -132,14 +136,14 @@ export class PetaZon {
         const lapis = l.eachLayer ? [] : [l];
         if (l.eachLayer) l.eachLayer((x) => lapis.push(x));
         lapis.forEach((x) => {
-          if (x.setStyle && x instanceof window.L.CircleMarker && !(x instanceof window.L.Circle)) x.setStyle({ fillOpacity: aktif ? 1 : 0.25, opacity: aktif ? 1 : 0.3 });
+          if (x.setStyle && x instanceof L.CircleMarker && !(x instanceof L.Circle)) x.setStyle({ fillOpacity: aktif ? 1 : 0.25, opacity: aktif ? 1 : 0.3 });
           else if (x.setStyle) x.setStyle({ fillOpacity: aktif ? (pilih === 'semua' ? 0.12 : 0.22) : 0.04, opacity: aktif ? 1 : 0.25 });
           if (x.setOpacity) x.setOpacity(aktif ? 1 : 0.35);
         });
       });
       if (aktif) {
-        const b = g.getBounds();
-        had = had ? had.extend(b) : b;
+        const b = this.had.get(id);
+        had = had ? L.latLngBounds(had.getSouthWest(), had.getNorthEast()).extend(b) : L.latLngBounds(b.getSouthWest(), b.getNorthEast());
       }
     });
     if (had && had.isValid()) this.peta.fitBounds(had, { padding: [24, 24], maxZoom: 16, animate: animasi });
