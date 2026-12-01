@@ -1,4 +1,4 @@
-// Peta zon (Leaflet dari unpkg, dikunci dengan SRI; jubin peta dari CARTO / OpenStreetMap).
+// Peta zon (Leaflet dari unpkg, dikunci dengan SRI; jubin peta dari OpenStreetMap).
 import { esc } from './umum.js';
 import { labelZon, TANPA_ZON } from './zon.js';
 
@@ -83,10 +83,9 @@ export class PetaZon {
     if (!this.peta) {
       this.el.innerHTML = '';
       this.peta = L.map(this.el, { scrollWheelZoom: false, zoomSnap: 0.5 });
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd',
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(this.peta);
       this.peta.on('focus click', () => this.peta.scrollWheelZoom.enable());
       this.peta.on('blur mouseout', () => this.peta.scrollWheelZoom.disable());
