@@ -22,6 +22,7 @@ var CFG = {
   TAB_JADUAL: 'Jadual Operasi',
   TAB_REKOD: 'Rekod Lapangan',
   TAB_TETAPAN: 'Tetapan',
+  TAB_ZON: 'Zon',
   KATEGORI: ['Ziarah', 'Al Malak', 'Komuniti'],
   STATUS: ['Belum Mula', 'Dalam Proses', 'Selesai'],
   KEUTAMAAN: ['Tinggi', 'Sederhana', 'Rendah'],
@@ -35,11 +36,15 @@ var HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
 // Susunan lajur tab DUN yang baharu (baris 1 tajuk, baris 2 subtajuk, baris 3 header, data dari baris 4).
 var DUN_HEADER = ['Bil', 'UDM', 'Kod Cawangan', 'Cawangan', 'Profil Kawasan', 'Kluster/Lokaliti Utama',
   'Aktiviti Sesuai', 'Keutamaan', 'Aktiviti Dijalankan & Tarikh', 'PIC', 'Status', 'Catatan Isu & Susulan',
-  'Peratus Selesai Cula'];
+  'Peratus Selesai Cula', 'Zon'];
 var DUN_COL = { bil: 0, udm: 1, kod: 2, cawangan: 3, profil: 4, kluster: 5, aktivitiSesuai: 6, keutamaan: 7,
-  aktivitiDijalankan: 8, pic: 9, status: 10, catatan: 11, cula: 12 };
+  aktivitiDijalankan: 8, pic: 9, status: 10, catatan: 11, cula: 12, zon: 13 };
 var DUN_GROUP_COLS = [0, 1, 4, 5, 6, 7, 8, 9, 10, 11, 12]; // lajur peringkat UDM (digabung menegak)
 var DUN_DATA_ROW = 4;
+
+// Tab "Zon": satu baris setiap lokaliti (titik peta). Zon bagi setiap cawangan diisi dalam lajur "Zon" tab DUN.
+var ZON_HEADER = ['DUN', 'Zon', 'Nama Zon', 'Warna', 'Lokaliti', 'Latitud', 'Longitud'];
+var ZC = { dun: 0, zon: 1, nama: 2, warna: 3, lokaliti: 4, lat: 5, lng: 6 };
 
 var JADUAL_HEADER = ['Tarikh', 'Hari', 'Masa', 'UDM', 'Daerah Mengundi', 'Lokaliti', 'Jenis Aktiviti',
   'Nama Program', 'Sasaran', 'Calon', 'PIC', 'Bil. Jentera', 'Status', 'Isu Dikenal Pasti',
@@ -265,6 +270,7 @@ function binaBarisDun_(udms) {
       var r = new Array(DUN_HEADER.length).fill('');
       r[DUN_COL.kod] = c.kod;
       r[DUN_COL.cawangan] = c.nama;
+      r[DUN_COL.zon] = c.zon || '';
       if (idx === 0) {
         r[DUN_COL.bil] = u.bil;
         r[DUN_COL.udm] = u.udm;
@@ -309,7 +315,7 @@ function bacaBarisDun_(values, rowOffset) {
       udms.push(semasa);
     }
     if (semasa && (bersih_(r[DUN_COL.kod]) || bersih_(r[DUN_COL.cawangan]))) {
-      semasa.cawangan.push({ kod: bersih_(r[DUN_COL.kod]), nama: bersih_(r[DUN_COL.cawangan]) });
+      semasa.cawangan.push({ kod: bersih_(r[DUN_COL.kod]), nama: bersih_(r[DUN_COL.cawangan]), zon: bersih_(r[DUN_COL.zon]) });
     }
   });
   return udms;
@@ -685,6 +691,43 @@ function bacaJadual_() {
   return out;
 }
 
+/** Baca tab Zon bagi satu DUN kepada [{id, nama, warna, lokaliti:[{nama, lat, lng}]}]. */
+function huraiZon_(values, dun) {
+  var peta = {};
+  var susunan = [];
+  values.forEach(function (r) {
+    if (bersih_(r[ZC.dun]).toUpperCase() !== dun) return;
+    var id = bersih_(r[ZC.zon]);
+    if (!id) return;
+    if (!peta[id]) {
+      peta[id] = { id: id, nama: '', warna: '', lokaliti: [] };
+      susunan.push(id);
+    }
+    var z = peta[id];
+    if (!z.nama && bersih_(r[ZC.nama])) z.nama = bersih_(r[ZC.nama]);
+    var w = bersih_(r[ZC.warna]);
+    if (!z.warna && /^#[0-9a-fA-F]{6}$/.test(w)) z.warna = w;
+    var lat = parseFloat(String(r[ZC.lat]).replace(',', '.'));
+    var lng = parseFloat(String(r[ZC.lng]).replace(',', '.'));
+    var nama = bersih_(r[ZC.lokaliti]);
+    if (nama || (isFinite(lat) && isFinite(lng))) {
+      z.lokaliti.push({ nama: nama, lat: isFinite(lat) ? lat : null, lng: isFinite(lng) ? lng : null });
+    }
+  });
+  susunan.sort(function (a, b) {
+    var na = Number(a), nb = Number(b);
+    if (isFinite(na) && isFinite(nb)) return na - nb;
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
+  return susunan.map(function (id) { return peta[id]; });
+}
+
+function bacaZon_(dun) {
+  var sh = ss_().getSheetByName(CFG.TAB_ZON);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return huraiZon_(sh.getRange(2, 1, sh.getLastRow() - 1, ZON_HEADER.length).getDisplayValues(), dun);
+}
+
 function bacaTetapan_() {
   var t = {};
   TETAPAN_LALAI.forEach(function (kv) { t[kv[0]] = kv[1]; });
@@ -820,6 +863,7 @@ function doPost(e) {
         namaDun: CFG.DUN[dun].nama,
         tetapan: bacaTetapan_(),
         udm: bacaDun_(dun),
+        zon: bacaZon_(dun),
         rekod: bacaRekod_(dun),
         jadual: dun === 'N15' ? bacaJadual_() : [],
         senarai: { kategori: CFG.KATEGORI, status: CFG.STATUS, keutamaan: CFG.KEUTAMAAN }
@@ -851,6 +895,6 @@ if (typeof module !== 'undefined') {
     pecahCawangan_: pecahCawangan_, namaUdm_: namaUdm_, hurai_Tarikh_: hurai_Tarikh_, formatTarikh_: formatTarikh_,
     hariBagi_: hariBagi_, formatMasa_: formatMasa_, seragamUdm_: seragamUdm_, kategoriDariJadual_: kategoriDariJadual_, nomborCula_: nomborCula_,
     huraiBarisDunAsal_: huraiBarisDunAsal_, binaBarisDun_: binaBarisDun_, bacaBarisDun_: bacaBarisDun_,
-    normalJadual_: normalJadual_, rekodDariJadual_: rekodDariJadual_, JC: JC, DUN_COL: DUN_COL
+    normalJadual_: normalJadual_, rekodDariJadual_: rekodDariJadual_, huraiZon_: huraiZon_, JC: JC, DUN_COL: DUN_COL
   };
 }

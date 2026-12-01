@@ -1,4 +1,5 @@
 import { ambilData, esc, IKON, KATEGORI, nilaiTarikh, tahap, tajukKes, terapTetapan } from './umum.js';
+import { labelZon, sediaZon } from './zon.js';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -48,6 +49,11 @@ function lukis() {
   $('subtajuk').textContent = DATA.namaDun;
   $('lencana').textContent = DUN;
 
+  const Z = sediaZon(DATA);
+  const tagZon = (c) => {
+    const z = Z.ada && String(c.zon ?? '').trim() ? Z.ikutId.get(String(c.zon).trim()) : null;
+    return z ? `<span class="cip-zon-kecil" title="${esc(labelZon(z))}"><span class="titik-zon" style="background:${esc(z.warna)}" aria-hidden="true"></span>Zon ${esc(z.id)}</span>` : '';
+  };
   const kira = Object.fromEntries(KATEGORI.map((k) => [k.id, REKOD.filter((r) => r.kategori === k.id).length]));
   const kodAda = new Set(REKOD.map((r) => r.kod).filter(Boolean));
   const namaAda = REKOD.map((r) => (r.cawangan || '').toLowerCase()).filter(Boolean);
@@ -88,7 +94,7 @@ function lukis() {
   <div class="dua-lajur">
     <section class="panel pad lebar" style="display:flex;flex-direction:column;gap:14px">
       <div class="seksyen-kepala"><div><h2 style="font-size:18px">${U.cawangan.length} Lokaliti dalam UDM ini</h2></div><span class="kecil">Hijau = ada rekod lapangan</span></div>
-      <div class="grid-cawangan">${U.cawangan.map((c) => `<div class="cawangan ${cawAda(c) ? 'ada' : ''}">${esc(c.kod ? c.kod + ' · ' : '')}${esc(c.nama)}</div>`).join('')}</div>
+      <div class="grid-cawangan">${U.cawangan.map((c) => `<div class="cawangan ${cawAda(c) ? 'ada' : ''}"><span>${esc(c.kod ? c.kod + ' · ' : '')}${esc(c.nama)}</span>${tagZon(c)}</div>`).join('')}</div>
     </section>
     <aside class="sempit">
       <section class="panel pad" style="display:flex;flex-direction:column;gap:14px">

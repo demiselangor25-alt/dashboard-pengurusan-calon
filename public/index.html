@@ -38,6 +38,7 @@
     </div>
     <nav class="nav" aria-label="Bahagian dashboard">
       <a href="#ringkasan">Ringkasan</a>
+      <a href="#peta-zon" id="nav-zon">Peta Zon</a>
       <a href="#udm">UDM</a>
       <a href="#jadual" id="nav-jadual">Jadual Operasi</a>
     </nav>
@@ -49,7 +50,29 @@
   <div id="ralat" class="notis merah tersembunyi" role="alert"></div>
   <div id="pengumuman" class="notis kuning tersembunyi"></div>
 
+  <section class="bar-zon tersembunyi" id="bar-zon" aria-label="Pilih zon">
+    <div class="bar-zon-tajuk">
+      <span class="label-kecil">Zon</span>
+      <span class="kecil" id="zon-aktif"></span>
+    </div>
+    <div class="penapis" id="butang-zon" role="group" aria-label="Pilih zon"></div>
+  </section>
+
   <section class="kpi tersembunyi" id="kpi" aria-label="Angka utama"></section>
+
+  <section id="peta-zon" class="tersembunyi" style="display:flex;flex-direction:column;gap:16px">
+    <div class="seksyen-kepala">
+      <div>
+        <h2>Peta zon</h2>
+        <div class="kecil" id="peta-ringkas">Tekan kawasan pada peta atau kad zon untuk tapis dashboard</div>
+      </div>
+    </div>
+    <div id="zon-kosong" class="notis kuning tersembunyi"></div>
+    <div class="susun-peta" id="susun-peta">
+      <div class="panel kotak-peta"><div id="peta" class="peta" role="region" aria-label="Peta zon"></div></div>
+      <div class="senarai-zon" id="senarai-zon"></div>
+    </div>
+  </section>
   <div id="tak-padan" class="tersembunyi"></div>
 
   <section id="udm" class="tersembunyi" style="display:flex;flex-direction:column;gap:16px">

@@ -86,6 +86,29 @@ h3 { margin: 0; font-size: 16px; font-weight: 800; }
 .cari input { border: 0; outline: none; flex: 1; background: transparent; font-size: 14px; min-width: 0; }
 .cari:focus-within { border-color: var(--utama); box-shadow: 0 0 0 3px rgba(20,108,67,.15); }
 
+/* Zon & peta */
+.bar-zon { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: #fff; border: 1px solid var(--garis); border-radius: var(--jejari); }
+.bar-zon-tajuk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.cip-zon { display: inline-flex; align-items: center; gap: 8px; }
+.cip-zon[aria-pressed="true"] .titik-zon { box-shadow: 0 0 0 2px #fff; }
+.titik-zon { width: 10px; height: 10px; flex: none; border-radius: 50%; display: inline-block; }
+.susun-peta { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
+.kotak-peta { flex: 999 1 560px; min-width: 0; overflow: hidden; }
+.peta { height: 480px; width: 100%; background: #E9EEE9; }
+.peta-ralat { height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; font-size: 14px; color: var(--kelabu); }
+.senarai-zon { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; }
+.kad-zon { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: #fff; border: 1px solid var(--garis); border-left: 5px solid var(--warna-zon); border-radius: 12px; cursor: pointer; }
+.kad-zon:hover { border-color: var(--warna-zon); }
+.kad-zon[aria-pressed="true"] { border-color: var(--warna-zon); box-shadow: 0 0 0 2px var(--warna-zon) inset; }
+.kad-zon-atas { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.kad-zon-angka { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--kelabu-2); }
+.kad-zon-angka b { font-size: 14px; color: var(--dakwat); }
+.zon-kad { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px; }
+.cip-zon-kecil { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 99px; background: var(--latar); font-size: 11px; font-weight: 700; color: var(--kelabu-2); }
+.label-zon span { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 13px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.label-zon { background: transparent; border: 0; }
+.leaflet-container { font-family: inherit; }
+
 /* Kad UDM */
 .grid-udm { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 .kad-udm { display: flex; flex-direction: column; gap: 14px; padding: 18px; background: #fff; border: 1px solid var(--garis); border-radius: var(--jejari); text-decoration: none; color: var(--dakwat); transition: border-color .15s, box-shadow .15s; }
@@ -134,7 +157,8 @@ tr.sel-merah td.status { background: #FFF5F5; }
 .tab-metrik button span { font-size: 14px; font-weight: 700; }
 .tab-metrik button[aria-selected="true"] { border-color: var(--dakwat); }
 .grid-cawangan { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-.cawangan { padding: 9px 12px; border-radius: 10px; background: var(--latar); color: var(--kelabu-2); font-size: 12px; font-weight: 600; }
+.cawangan { padding: 9px 12px; border-radius: 10px; background: var(--latar); color: var(--kelabu-2); font-size: 12px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cawangan .cip-zon-kecil { background: #fff; }
 .cawangan.ada { background: var(--utama-lembut); color: var(--utama-gelap); font-weight: 700; }
 .dua-lajur { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
 .dua-lajur > .lebar { flex: 999 1 560px; min-width: 0; }
@@ -192,4 +216,8 @@ label.medan { display: flex; flex-direction: column; gap: 6px; font-size: 13px; 
   .tab-metrik button { padding: 12px; }
   .tab-metrik button b { font-size: 26px; }
   .kepala-udm { padding: 18px; }
+  .peta { height: 360px; }
+  #butang-zon { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; margin: 0 -4px; padding-left: 4px; padding-right: 4px; }
+  .cip-zon { flex: none; white-space: nowrap; }
+  .senarai-zon { max-height: none; }
 }

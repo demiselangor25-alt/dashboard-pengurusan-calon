@@ -148,4 +148,26 @@ uji('peratus cula', () => {
   assert.strictEqual(G.nomborCula_(''), null);
 });
 
+uji('zon dari tab Zon dan lajur Zon cawangan', () => {
+  const z = G.huraiZon_([
+    ['N13', '2', 'Seri Kundang', '#0D9488', 'Kg Permata', '3.254218', '101.519135'],
+    ['N13', '1', 'Kg Setia / Cempedak', '#2563EB', 'Kg Cempedak', '3.218479', '101.531611'],
+    ['n13', '2', '', '', 'Tasik Biru', '3,2513', '101.5255'],
+    ['N15', '1', 'Templer', '#123456', 'X', '1', '2'],
+    ['N13', '', 'Tiada zon', '', 'Y', '1', '2'],
+    ['N13', '10', 'Sepuluh', 'merah', '', '', ''],
+  ], 'N13');
+  assert.strictEqual(z.map((x) => x.id).join(','), '1,2,10');
+  assert.strictEqual(z[1].nama, 'Seri Kundang');
+  assert.strictEqual(z[1].lokaliti.length, 2);
+  assert.strictEqual(z[1].lokaliti[1].lat, 3.2513);
+  assert.strictEqual(z[2].warna, '');
+  assert.strictEqual(z[2].lokaliti.length, 0);
+  const baris = [[1, 'SRI KUNDANG', '001', 'KG PERMATA', '', '', '', '', '', '', '', '', '', '2'], ['', '', '002', 'TMN X', '', '', '', '', '', '', '', '', '', '']];
+  const u = G.bacaBarisDun_(baris, 4);
+  assert.strictEqual(u[0].cawangan[0].zon, '2');
+  assert.strictEqual(u[0].cawangan[1].zon, '');
+  assert.strictEqual(G.binaBarisDun_(u).values[0][13], '2');
+});
+
 console.log(`\n${lulus} ujian lulus`);

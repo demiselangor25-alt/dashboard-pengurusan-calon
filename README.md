@@ -62,6 +62,14 @@ Push repo ini ke GitHub, kemudian sambungkan repo itu kepada site Netlify. Tetap
 | `Rekod Lapangan` | Satu baris setiap **Ziarah / Al Malak / Komuniti**. Angka dalam kad UDM dikira dari tab ini. |
 | `Jadual Operasi` | Program yang dirancang dan dijalankan (N.15) |
 | `Tetapan` | Tajuk, subtajuk, pengumuman dan warna laman |
+| `Zon` | Satu baris setiap lokaliti peta: `DUN` (N13/N15), `Zon` (nombor), `Nama Zon`, `Warna` (#RRGGBB), `Lokaliti`, `Latitud`, `Longitud` |
+
+### Zon & peta
+
+- Lajur **Zon** (lajur N) dalam tab `N.13 Kuang` / `N.15 Templer` menentukan zon bagi setiap cawangan. Rekod lapangan dikira ke zon cawangannya (padanan kod, kemudian nama); jika tiada cawangan, ke zon utama UDM itu.
+- Tab **Zon** memberi nama, warna dan titik peta bagi setiap zon. Kawasan zon pada peta dilukis dari titik-titik ini.
+- Dashboard memaparkan butang zon dan peta secara automatik sebaik DUN itu ada zon. Untuk Templer: isi baris `N15` dalam tab Zon dan lajur Zon dalam tab `N.15 Templer`, tiada perubahan kod diperlukan.
+- Peta menggunakan Leaflet (unpkg, dikunci SRI) dan jubin CARTO/OpenStreetMap; CSP dalam `netlify.toml` membenarkan kedua-duanya.
 
 Nama UDM dalam `Rekod Lapangan` mesti sama tepat dengan nama dalam tab DUN (gunakan dropdown). Rekod yang namanya tidak sepadan akan disenaraikan di dashboard sebagai "belum dipadankan".
 
