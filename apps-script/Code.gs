@@ -854,7 +854,11 @@ function doPost(e) {
   try {
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var kunci = PropertiesService.getScriptProperties().getProperty('API_KEY');
-    if (!kunci || body.key !== kunci) return json_({ ok: false, error: 'Tidak dibenarkan.' });
+    var diberi = String(body.key || '').trim();
+    if (!kunci || diberi !== String(kunci).trim()) {
+      console.warn('Kunci tidak sepadan: panjang diterima ' + diberi.length + ', dijangka ' + String(kunci || '').trim().length);
+      return json_({ ok: false, error: 'Tidak dibenarkan. (panjang kunci diterima ' + diberi.length + ', dijangka ' + String(kunci || '').trim().length + ')' });
+    }
     var tindakan = body.action;
     if (tindakan === 'data') {
       var dun = body.dun === 'N13' ? 'N13' : 'N15';
